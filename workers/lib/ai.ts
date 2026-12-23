@@ -10,6 +10,7 @@
  */
 
 import { escapeHtml, stripHtmlToText, textToHtml } from "./email-helpers";
+import type { Env } from "../types";
 
 // ── Prompt Injection Scanner ───────────────────────────────────────
 
@@ -116,10 +117,10 @@ function splitQuotedBlock(html: string): { reply: string; quoted: string } {
 }
 
 /**
- * Verify and clean a draft email body using AI.
- * Falls back to returning the original body if the AI call fails.
+ * Remove agent artifacts unless the mailbox has opted out.
+ * Returns an empty body if settings cannot be read or the AI call fails.
  */
-export async function verifyDraft(ai: Ai, body: string): Promise<string> {
+export async function verifyDraft(env: Env, mailboxId: string, body: string): Promise<string> {
 	if (!body || !body.trim()) return body;
 
 	// Separate the quoted reply block so the AI only reviews the user's text
@@ -135,7 +136,17 @@ export async function verifyDraft(ai: Ai, body: string): Promise<string> {
 	if (replyText.trim().length < 20) return body;
 
 	try {
-		const response = (await ai.run(
+		const config = await env.BUCKET.get(`mailboxes/${mailboxId}.json`);
+		if (config && (await config.json<{ verifyEmailBodyWithAi?: boolean }>()).verifyEmailBodyWithAi === false) {
+			return body;
+		}
+	} catch (e) {
+		console.error("Could not read email verification setting:", (e as Error).message);
+		return "";
+	}
+
+	try {
+		const response = (await env.AI.run(
 			"@cf/meta/llama-4-scout-17b-16e-instruct",
 			{
 				messages: [

@@ -14,8 +14,8 @@
 		// Production deploys must also define POLICY_AUD and TEAM_DOMAIN.
 		// TEAM_DOMAIN may be the base Access URL or the full /cdn-cgi/access/certs URL.
 		// The worker now fails closed outside local development if Access is not configured.
-		"DOMAINS": "oduflow.sh",
-		"EMAIL_ADDRESSES": ["inbox@oduflow.sh"]
+		"DOMAINS": "oduflow.sh,odusphere.sh",
+		"EMAIL_ADDRESSES": ["inbox@oduflow.sh", "invest@odusphere.sh"]
 	},
 	"send_email": [
 		{

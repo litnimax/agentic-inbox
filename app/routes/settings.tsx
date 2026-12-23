@@ -21,6 +21,7 @@ export default function SettingsRoute() {
 	const [displayName, setDisplayName] = useState("");
 	const [agentPrompt, setAgentPrompt] = useState("");
 	const [autoDraftReplies, setAutoDraftReplies] = useState(true);
+	const [verifyEmailBodyWithAi, setVerifyEmailBodyWithAi] = useState(true);
 	const [isSaving, setIsSaving] = useState(false);
 
 	useEffect(() => {
@@ -28,6 +29,7 @@ export default function SettingsRoute() {
 			setDisplayName(mailbox.settings?.fromName || mailbox.name || "");
 			setAgentPrompt(mailbox.settings?.agentSystemPrompt || "");
 			setAutoDraftReplies(mailbox.settings?.autoDraftReplies !== false);
+			setVerifyEmailBodyWithAi(mailbox.settings?.verifyEmailBodyWithAi !== false);
 		}
 	}, [mailbox]);
 
@@ -39,6 +41,7 @@ export default function SettingsRoute() {
 			fromName: displayName,
 			agentSystemPrompt: agentPrompt.trim() || undefined,
 			autoDraftReplies,
+			verifyEmailBodyWithAi,
 		};
 		try {
 			await updateMailboxMutation.mutateAsync({ mailboxId, settings });
@@ -99,6 +102,17 @@ export default function SettingsRoute() {
 					<p className="text-xs text-kumo-subtle mt-3">
 						When off, incoming emails still arrive, but the built-in agent won't create drafts. You can still use the agent chat and MCP. Drafts are never sent automatically.
 					</p>
+					<div className="mt-5 border-t border-kumo-line pt-4">
+						<Switch
+							label="Check drafts and MCP sends with AI"
+							checked={verifyEmailBodyWithAi}
+							onCheckedChange={setVerifyEmailBodyWithAi}
+							controlFirst={false}
+						/>
+						<p className="text-xs text-kumo-subtle mt-3">
+							AI checks email text for internal notes and tool messages. Turn this off to skip that check when drafting or sending through MCP.
+						</p>
+					</div>
 				</div>
 
 				{/* Agent System Prompt */}
